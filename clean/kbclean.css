@@ -1,0 +1,347 @@
+
+    .kbcl {
+      /* HaKibbutz brand palette (hakibbutz.my-websites.co) */
+      --bg: #F6F3EB;
+      --surface: #FAF8F3;
+      --card: #FFFFFF;
+      --ink: #191C1A;
+      --muted: #585E59;
+      --border: #E2DED2;
+      --forest: #24543D;
+      --forest-hover: #1C4330;
+      --forest-soft: #E8F1EC;
+      --forest-glow: rgba(36, 84, 61, 0.24);
+      --charcoal: #1E2220;
+      --radius: 20px;
+    }
+
+
+
+
+
+
+
+
+    .kbcl .kbcl-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      box-shadow: 0 2px 14px rgba(25, 28, 26, 0.05);
+    }
+
+    .kbcl .kbcl-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1000 / 1250;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #CFC8B8;
+    }
+
+    .kbcl canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Full-attention HaKibbutz editorial action banner overlay */
+    .kbcl .kbcl-ov {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(25, 28, 26, 0.34);
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 12;
+      transition: opacity 0.36s ease;
+    }
+
+    .kbcl .kbcl-ov.is-visible {
+      opacity: 1;
+    }
+
+    .kbcl .kbcl-ov.is-exiting {
+      opacity: 0;
+      transition: opacity 0.42s ease;
+    }
+
+    .kbcl .kbcl-banner {
+      position: relative;
+      width: min(86%, 340px);
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid rgba(36, 84, 61, 0.22);
+      border-radius: 22px;
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      box-shadow: 0 18px 44px rgba(25, 28, 26, 0.26), 0 0 0 6px rgba(250, 248, 243, 0.22);
+      overflow: hidden;
+      transform: translateY(18px) scale(0.94);
+      opacity: 0;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.34s ease;
+    }
+
+    .kbcl .kbcl-ov.is-visible .kbcl-banner {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Pleasant upward exit before the action runs */
+    .kbcl .kbcl-ov.is-exiting .kbcl-banner {
+      transform: translateY(-42px) scale(0.97);
+      opacity: 0;
+      transition:
+        transform 0.46s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.38s ease;
+    }
+
+    .kbcl .kbcl-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--forest-soft);
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kbcl .kbcl-ico svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .kbcl .kbcl-bt {
+      margin: 0;
+      font-size: clamp(1.28rem, 5.4vw, 1.62rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .kbcl .kbcl-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--forest-soft);
+    }
+
+    .kbcl .kbcl-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--forest);
+      transform-origin: right center;
+      transform: scaleX(0);
+    }
+
+    .kbcl .kbcl-ov.is-visible .kbcl-fill.running {
+      transform: scaleX(1);
+      transition: transform 2s linear;
+    }
+
+    /* Final calm dark-room completion card (no scrim so lights-off room stays clear) */
+    .kbcl .kbcl-ov.is-done-mode {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      align-items: flex-start;
+      padding-top: 18px;
+    }
+
+    .kbcl .kbcl-ov.is-done-mode .kbcl-banner {
+      width: auto;
+      padding: 11px 22px;
+      flex-direction: row;
+      gap: 10px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+    }
+
+    .kbcl .kbcl-ov.is-done-mode .kbcl-ico {
+      width: 26px;
+      height: 26px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+
+    .kbcl .kbcl-ov.is-done-mode .kbcl-ico svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .kbcl .kbcl-ov.is-done-mode .kbcl-bt {
+      font-size: clamp(0.95rem, 3.8vw, 1.08rem);
+      color: #FFFFFF;
+    }
+
+    .kbcl .kbcl-ov.is-done-mode .kbcl-bar {
+      display: none;
+    }
+
+    .kbcl .kbcl-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* HaKibbutz full-pill primary CTA button */
+    .kbcl .kbcl-main {
+      appearance: none;
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 22px;
+      border: 1.5px solid var(--charcoal);
+      border-radius: 999px;
+      background: var(--charcoal);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: clamp(0.95rem, 3.8vw, 1.04rem);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(25, 28, 26, 0.18);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kbcl .kbcl-main:hover:not(:disabled) {
+      background: #2E3431;
+    }
+
+    .kbcl .kbcl-main.is-commit {
+      background: var(--forest);
+      border-color: var(--forest);
+      box-shadow: 0 8px 24px var(--forest-glow);
+    }
+
+    .kbcl .kbcl-main.is-commit:hover:not(:disabled) {
+      background: var(--forest-hover);
+      border-color: var(--forest-hover);
+    }
+
+    .kbcl .kbcl-main:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .kbcl .kbcl-main:disabled {
+      opacity: 0.62;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .kbcl .kbcl-main.is-done {
+      background: var(--forest-soft);
+      border-color: rgba(36, 84, 61, 0.28);
+      color: var(--forest);
+      box-shadow: none;
+    }
+
+    .kbcl .kbcl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 30px;
+      padding: 0 4px;
+    }
+
+    .kbcl .kbcl-note {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .kbcl .kbcl-replay {
+      appearance: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .kbcl .kbcl-replay:hover {
+      background: var(--forest-soft);
+      border-color: rgba(36, 84, 61, 0.3);
+      color: var(--forest);
+    }
+
+    .kbcl .kbcl-replay[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kbcl .kbcl-ov, .kbcl .kbcl-banner, .kbcl-fill {
+        transition: opacity 0.01ms !important;
+      }
+    }
+      /* embedding: shell sizing, site font, safe defaults inside Elementor */
+    .kbcl {
+      width: 100%;
+      max-width: min(520px, max(320px, calc((100dvh - 190px) * 0.8)));
+      margin: 18px auto 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-family: inherit;
+      color: var(--ink);
+      line-height: 1.4;
+      box-sizing: border-box;
+    }
+    .kbcl *, .kbcl *::before, .kbcl *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    .kbcl p { margin: 0 !important; }
+    .kbcl button { font-family: inherit !important; text-transform: none !important; letter-spacing: normal !important; }
+    .kbcl .kbcl-main { color: #FFFFFF !important; }
+    .kbcl .kbcl-main.is-done { color: var(--forest) !important; }
+    .kbcl .kbcl-main:focus-visible, .kbcl .kbcl-replay:focus-visible { outline: 2px solid #4D6388; outline-offset: 3px; }
+    .kbcl.kbcl--fail { display: none; }
+
+/* guide embedding */
+.kbcl .kbcl-card{margin-top:0}
+.kbcl{margin:0 auto}
+.clean-anim{background:#F6F3EB;border-radius:18px;padding:10px 8px 6px;margin-bottom:14px}
+.tools{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:16px}
+.tools-map{position:relative;border-radius:12px;overflow:hidden;line-height:0}
+.tools-map img{width:100%;height:auto;display:block}
+.tools-ring{position:absolute;border:3px solid #c9733a;border-radius:10px;box-shadow:0 0 0 4px rgba(201,115,58,.25);animation:toolsPulse 1.8s ease-in-out infinite}
+.tools-tag{position:absolute;transform:translate(50%,-100%);margin-top:-12px;background:#c9733a;color:#fff;font-weight:800;font-size:.95rem;line-height:1.2;padding:7px 12px;border-radius:99px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.tools-tag::after{content:"";position:absolute;bottom:-6px;right:50%;transform:translateX(50%);border:7px solid transparent;border-bottom:0;border-top-color:#c9733a}
+.tools-t{margin:14px 2px 8px;font-weight:700}
+.tools-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.tools-chips li{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:500}
+.tools-s{margin:0 2px;color:var(--mut);font-size:.88rem}
+@keyframes toolsPulse{50%{box-shadow:0 0 0 9px rgba(201,115,58,0)}}
+@media(prefers-reduced-motion:reduce){.tools-ring{animation:none}}
