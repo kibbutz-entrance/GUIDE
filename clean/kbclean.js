@@ -683,7 +683,7 @@
 
       mainBtn.disabled = false;
       mainBtn.classList.remove("is-commit", "is-done");
-      mainBtn.textContent = "מה קורה לחלל בזמן אירוע?";
+      mainBtn.textContent = "לחצו כדי לבלגן את החלל!";
       helperNote.textContent = "הפסנתר, הצמחים, המטבחון והמקרר נשארים במקומם.";
       replayBtn.hidden = true;
     }
