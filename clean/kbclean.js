@@ -1,4 +1,3 @@
-
   window.kbCleanInit = function (root, ASSET_URLS) {
   if (!root || root.__kbcl) return; root.__kbcl = 1;
     const W = 1000;
@@ -8,32 +7,7 @@
     
     const HALL_PIECE_IDS = Object.keys(PIECES_META).filter((k) => PIECES_META[k].kind !== "closet");
 
-    const MESS_LAYOUT = {
-      table_left:     { cx: 138, cy: 486, rot: 0 },
-      table_right:    { cx: 248, cy: 488, rot: 1.5 },
 
-      bench_top:      { cx: 412, cy: 205, rot: 3 },
-      bench_bottom:   { cx: 282, cy: 708, rot: -6 },
-
-      armchair_left:  { cx: 422, cy: 810, rot: 30 },
-      armchair_right: { cx: 522, cy: 806, rot: -36 },
-
-      chair_r4:       { cx: 590, cy: 274, rot: -45 },
-      chair_r5:       { cx: 642, cy: 302, rot: -135 },
-      chair_r6:       { cx: 602, cy: 344, rot: 160 },
-
-      chair_r1:       { cx: 626, cy: 426, rot: -12 },
-      chair_r2:       { cx: 628, cy: 492, rot: 8 },
-      chair_r3:       { cx: 618, cy: 558, rot: 24 },
-
-      chair_l4:       { cx: 422, cy: 602, rot: 145 },
-      chair_l5:       { cx: 364, cy: 612, rot: 105 },
-      chair_l6:       { cx: 572, cy: 686, rot: -65 },
-
-      chair_l1:       { cx: 204, cy: 312, rot: 70 },
-      chair_l2:       { cx: 268, cy: 316, rot: 110 },
-      chair_l3:       { cx: 106, cy: 646, rot: -35 }
-    };
 
     const STATIC_OBSTACLES = [
       [0, 0, 1000, 34],
@@ -77,7 +51,8 @@
 
     // Minimalist SVG icons matching HaKibbutz's clean editorial look
     const ICONS = {
-      furniture: `<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M5 16v3M19 16v3M7 8V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>`,
+      plate:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/></svg>',
+            furniture: `<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M5 16v3M19 16v3M7 8V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>`,
       closet:    `<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M9 12h.01M15 12h.01"/></svg>`,
       sweep:     `<svg viewBox="0 0 24 24"><path d="M19 4 9 14"/><path d="M6 13l5 5-4 3-4-4 3-4Z"/></svg>`,
       bathroom:  `<svg viewBox="0 0 24 24"><path d="M12 3c2.5 3.5 5 6.5 5 9.5a5 5 0 1 1-10 0C7 9.5 9.5 6.5 12 3Z"/></svg>`,
@@ -89,7 +64,7 @@
     const CELL = 10;
     const GW = Math.ceil(W / CELL);
     const GH = Math.ceil(H / CELL);
-    const PERSON_PAD = 14;
+    const PERSON_PAD = 10;
     const staticGrid = new Uint8Array(GW * GH);
 
     function markRect(grid, x1, y1, x2, y2, pad) {
@@ -119,7 +94,7 @@
     initStaticGrid();
 
     function markRotatedPiece(grid, piece, state, pad) {
-      const hw = piece.w / 2 + pad;
+      const hw = piece.w/2+pad;
       const hh = piece.h / 2 + pad;
       const rad = (state.rot * Math.PI) / 180;
       const cos = Math.cos(rad), sin = Math.sin(rad);
@@ -330,7 +305,7 @@
       };
     }
 
-    const CONFETTI_COLORS = ["#D97757", "#4A89B8", "#E3B23C", "#5E9C76", "#C86D88", "#8F7AC4"];
+
     let floorDebris = [];
     let tableCrumbs = [];
     let bathToiletPaper = [];
@@ -341,11 +316,8 @@
       const rng = mulberry32(20261125);
       floorDebris = [];
       const zones = [
-        [315, 280, 585, 590, 48],
-        [150, 575, 455, 660, 14],
-        [445, 700, 665, 815, 16],
-        [320, 195, 575, 280, 10],
-        [680, 710, 820, 845, 14]
+        [220,400,268,618,10], [312,390,496,474,8],
+        [501,495,535,578,4], [562,688,632,758,4]
       ];
       for (const [x1, y1, x2, y2, count] of zones) {
         for (let i = 0; i < count; i++) {
@@ -353,13 +325,12 @@
           const y = y1 + rng() * (y2 - y1);
           if (x > 455 && x < 548 && y > 612 && y < 732) continue;
           const roll = rng();
-          const type = roll > 0.76 ? "paper" : (roll > 0.48 ? "crumb" : "confetti");
+          const type = roll > .93 ? "paper" : "crumb";
           floorDebris.push({
             x, y, type,
             rot: rng() * Math.PI * 2,
-            size: type === "paper" ? 5.5 + rng() * 3.5 : (type === "confetti" ? 3.8 + rng() * 3 : 2.2 + rng() * 1.8),
-            color: type === "confetti" ? CONFETTI_COLORS[Math.floor(rng() * CONFETTI_COLORS.length)]
-                 : (type === "paper" ? "#F7F5EE" : "#9E825E"),
+            size: type === "paper" ? 10 : 2 + rng()*2,
+            color: type === "paper" ? "#FFF9EB" : "#996030",
             swept: 0
           });
         }
@@ -367,10 +338,10 @@
 
       tableCrumbs = [];
       for (const tid of ["table_left", "table_right"]) {
-        for (let i = 0; i < 16; i++) {
+        for (let i = 0; i < 7; i++) {
           tableCrumbs.push({
             tableId: tid,
-            lx: (rng() - 0.5) * 76,
+            lx: 14 + rng()*26,
             ly: (rng() - 0.5) * 204,
             type: rng() > 0.72 ? "scrap" : "crumb",
             rot: rng() * Math.PI * 2,
@@ -389,6 +360,7 @@
         { x: 904, y: 1002, rot: 0.2, s: 1.0, cleaned: 0 }
       ];
 
+      bathToiletPaper.length=2;
       bathFootprints = [
         { x: 816, y: 1076, rot: 0.12, cleaned: 0 },
         { x: 848, y: 1062, rot: -0.25, cleaned: 0 },
@@ -410,12 +382,7 @@
         pieceState[pid] = { cx: p.cx, cy: p.cy, rot: 0 };
       }
     }
-    function setPiecesToMess() {
-      for (const pid of HALL_PIECE_IDS) {
-        const m = MESS_LAYOUT[pid];
-        pieceState[pid] = { cx: m.cx, cy: m.cy, rot: m.rot };
-      }
-    }
+
     resetPiecesToOrig();
 
     const scene = {
@@ -461,7 +428,7 @@
     async function showActionBanner(text, iconKey, token) {
       bannerOverlay.classList.remove("is-visible", "is-exiting", "is-done-mode");
       bannerBarFill.classList.remove("running");
-      bannerIcon.innerHTML = ICONS[iconKey] || ICONS.done;
+      bannerIcon.style.display=iconKey?"":"none";bannerIcon.innerHTML=ICONS[iconKey]||"";
       bannerTitle.textContent = text;
       void bannerOverlay.offsetWidth;
 
@@ -471,13 +438,13 @@
         bannerBarFill.classList.add("running");
       }
 
-      const holdMs = prefersReduced ? 1000 : 2000;
+      const holdMs = prefersReduced ? 1200 : 1350;
       if (!(await waitMs(holdMs, token))) return false;
 
       // Pleasant upward exit
       bannerOverlay.classList.remove("is-visible");
       bannerOverlay.classList.add("is-exiting");
-      if (!(await waitMs(prefersReduced ? 120 : 420, token))) return false;
+      if (!(await waitMs(prefersReduced ? 120 : 300, token))) return false;
 
       bannerOverlay.classList.remove("is-exiting");
       bannerBarFill.classList.remove("running");
@@ -487,7 +454,7 @@
     function showDoneBanner(text) {
       bannerOverlay.classList.remove("is-visible", "is-exiting");
       bannerBarFill.classList.remove("running");
-      bannerIcon.innerHTML = ICONS.done;
+      bannerIcon.style.display="";bannerIcon.innerHTML = ICONS.done;
       bannerTitle.textContent = text;
       bannerOverlay.classList.add("is-done-mode");
       void bannerOverlay.offsetWidth;
@@ -585,7 +552,7 @@
         }
       }
       if (totalLen < 1) return true;
-      const dur = Math.max(85, (totalLen / speed) * 1000);
+      const dur = Math.max(85, (totalLen / (speed * 1.33)) * 1000);
 
       return animateDuration(dur, token, (t) => {
         const d = t * totalLen;
@@ -603,62 +570,112 @@
       });
     }
 
-    async function returnPiecesWithHelper(person, pieceIds, durationMs, token) {
-      if (token !== runToken) return false;
-      const leadId = pieceIds[0];
-      const leadState = pieceState[leadId];
-      const leadOrig = PIECES_META[leadId];
-      const gridNow = buildDynamicGrid([]);
-      const padDist = leadOrig.kind === "table" ? 76 : (leadOrig.kind === "bench" ? 72 : 56);
-      const startStand = standPointBeside(gridNow, leadState.cx, leadState.cy, person.x, person.y, padDist);
 
-      if (!(await walkPersonTo(person, startStand.x, startStand.y, 680, token, []))) return false;
 
-      const starts = {};
-      for (const pid of pieceIds) starts[pid] = { ...pieceState[pid] };
-
-      const gridAfter = buildDynamicGrid(pieceIds);
-      markRotatedPiece(gridAfter, leadOrig, { cx: leadOrig.cx, cy: leadOrig.cy, rot: 0 }, PERSON_PAD);
-      const endStand = standPointBeside(gridAfter, leadOrig.cx, leadOrig.cy, startStand.x, startStand.y, padDist);
-
-      let canSlideTogether = lineOfSightFree(buildDynamicGrid(pieceIds), startStand.x, startStand.y, endStand.x, endStand.y);
-      if (canSlideTogether) {
-        for (const frac of [0.25, 0.5, 0.75]) {
-          const px = lerp(startStand.x, endStand.x, frac);
-          const py = lerp(startStand.y, endStand.y, frac);
-          const lcx = lerp(starts[leadId].cx, leadOrig.cx, frac);
-          const lcy = lerp(starts[leadId].cy, leadOrig.cy, frac);
-          const lrot = (lerp(starts[leadId].rot, 0, frac) * Math.PI) / 180;
-          const dx = px - lcx, dy = py - lcy;
-          const lx = dx * Math.cos(lrot) + dy * Math.sin(lrot);
-          const ly = -dx * Math.sin(lrot) + dy * Math.cos(lrot);
-          if (Math.abs(lx) <= leadOrig.w / 2 + PERSON_PAD && Math.abs(ly) <= leadOrig.h / 2 + PERSON_PAD) {
-            canSlideTogether = false;
-            break;
-          }
-        }
+    ["#864669","#417195","#bc8537"].forEach((shirt,i)=>scene.people.push({shirt,hair:["#573722","#302523","#97704e"][i]}));
+    const clamp=t=>Math.min(1,Math.max(0,t));
+    const phase=(t,a,b)=>easeInOutCubic(clamp((t-a)/(b-a)));
+    const chairs=HALL_PIECE_IDS.filter(id=>id.startsWith("chair_"));
+    // The same tracks run in reverse after cleaning.
+    function layout(t){
+      scene.arrangement=t;
+      function place(id,x,y,rot,f){
+        const o=PIECES_META[id];
+        pieceState[id]={cx:lerp(o.cx,x,f),cy:lerp(o.cy,y,f),rot:rot*f};
       }
-
-      return animateDuration(durationMs, token, (t) => {
-        const e = easeInOutCubic(t);
-        for (const pid of pieceIds) {
-          const s = starts[pid], o = PIECES_META[pid];
-          pieceState[pid].cx = lerp(s.cx, o.cx, e);
-          pieceState[pid].cy = lerp(s.cy, o.cy, e);
-          pieceState[pid].rot = lerp(s.rot, 0, e);
+      chairs.forEach((id,i)=>{
+        const o=PIECES_META[id], n=i%6;
+        // Time-lapse in pairs. Keep the actual seat and frame at full size.
+        const a=.023*(n%3),out=phase(t,a,a+.135);
+        const arrival=.78+.023*(n%3),back=phase(t,arrival,arrival+.16);
+        const dir=o.side==="left"?-1:1;
+        if(t<.5) {
+          place(id,o.cx+dir*30,o.cy,dir*10,out);
+          pieceState[id].opacity=1-phase(t,a+.06,a+.135);
+        } else {
+          const top=i<6;
+          const x=top?231+n*63:402+(n%3)*65;
+          const y=top?80:800+Math.floor(n/3)*54;
+          pieceState[id]={cx:x,cy:y+(top?1:-1)*18*(1-back),rot:dir*(top?90:-90),opacity:back};
         }
-        if (canSlideTogether) {
-          person.x = lerp(startStand.x, endStand.x, e);
-          person.y = lerp(startStand.y, endStand.y, e);
-          person.walkPhase += 0.28;
+      });
+      place("table_left",166,416,0,phase(t,.18,.46));
+      place("table_right",166,654,0,phase(t,.25,.61));
+      place("bench_top",403,297,0,phase(t,.44,.78));
+      const b=phase(t,.46,.82);
+      place("bench_bottom",621,436,-90*b,b);
+      pieceState.bench_bottom.cy-=113*Math.sin(Math.PI*b);
+      place("armchair_left",323,551,37,phase(t,.72,.97));
+      place("armchair_right",430,550,-36,phase(t,.75,1));
+      pieceState.armchair_right.cx-=45*Math.sin(Math.PI*phase(t,.75,1));
+    }
+    // Isolate the two sofa outlines in the supplied floor image.
+    const blue=new Path2D("M190 37H555V140H545L549 161H536L529 140H250L248 165H236L237 140H190Z");
+    const grey=new Path2D("M563 113L610 41Q702 93 780 177L724 242Q636 179 563 113Z");
+    function drawRoom(){
+      const img=images.floor_base,t=scene.arrangement;
+      ctx.drawImage(img,0,0,W,H);
+      if(!t)return;
+      function shift(path,x,y,dx,dy,angle,f){
+        if(!f)return;
+        ctx.save();
+        ctx.clip(path===grey?new Path2D("M557 35H790V246H557Z"):
+          new Path2D("M188 36H560V168H202L202 143H188Z"));
+        ctx.drawImage(img,210,355,440,209,175,35,620,220);
+        if(path===grey){
+          ctx.drawImage(img,739,249,51,66,739,190,51,66);
+          ctx.fillStyle="#242a34";ctx.beginPath();ctx.roundRect(619,35,52,38,3);ctx.fill();
+          ctx.drawImage(img,801,184,47,14,745,187,47,14);
         }
-        person.angle = Math.atan2(pieceState[leadId].cy - person.y, pieceState[leadId].cx - person.x);
+        ctx.restore();
+        ctx.save();ctx.translate(x+dx*f,y+dy*f);ctx.rotate(f*angle);ctx.translate(-x,-y);
+        ctx.clip(path);ctx.drawImage(img,0,0,W,H);ctx.restore();
+      }
+      
+      shift(grey,672,142,56,-10,-.686,phase(t,.53,.9));
+      shift(blue,372,90,18,81,0,phase(t,.59,.85));
+    }
+    // Walk along the aisles, then turn toward the table.
+    function route(p,points,ms,token){
+      let x=p.x,y=p.y,total=0;
+      const legs=points.map(([u,v])=>{
+        const len=Math.hypot(u-x,v-y)||.01;
+        const leg={x,y,u,v,len,start:total};
+        total+=len;x=u;y=v;return leg;
+      });
+      return animateDuration(ms,token,t=>{
+        const d=t*total,l=legs.find(l=>d<=l.start+l.len)||legs.at(-1);
+        const f=(d-l.start)/l.len;
+        p.x=lerp(l.x,l.u,f);p.y=lerp(l.y,l.v,f);
+        p.angle=lerpAngle(p.angle,Math.atan2(l.v-l.y,l.u-l.x),.55);
+        p.walkPhase=d/15;
       });
     }
+    function circle(x,y,r,color,stroke){
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+      if(stroke){ctx.lineWidth=1.7;ctx.strokeStyle=stroke;ctx.stroke()}
+    }
 
+    function drawFood(){
+      for(let i=0;i<2;i++){
+        if(!scene.food[i])continue;
+        const st=pieceState[i?"table_right":"table_left"];
+        ctx.save();ctx.globalAlpha=scene.food[i];ctx.translate(st.cx,st.cy);
+        ctx.fillStyle="#fff5da";ctx.fillRect(-30,32,34,43);
+        circle(-5,-39,32,"#73442355");circle(-7,-42,32,"#fff9e9","#785438");
+        circle(-7,-42,24,"#ece3d2");
+        for(let k=0;k<(scene.meal<.6?4:1);k++)
+          circle(-17+20*(k%2),-52+20*Math.floor(k/2),9,"#d89848","#934c26");
+        for(const [x,y] of [[23,16],[12,70]]){
+          circle(x,y,11,"#fffdf2","#795541");circle(x,y,7,"#984b22");
+        }
+        ctx.restore();
+      }
+    }
     function resetToInitial() {
       runToken++;
-      scene.mode = "ready";
+      scene.mode="ready";scene.food=[0,0];scene.meal=0;scene.arrangement=0;mainBtn.style.display="";scene.wipes=[];
+      scene.people.forEach(p=>Object.assign(p,{lift:0,seated:false,angle:-Math.PI/2,walkPhase:0}));
       scene.origBlend = 1;
       scene.messAlpha = 0;
       scene.lightsOn = true;
@@ -683,7 +700,7 @@
 
       mainBtn.disabled = false;
       mainBtn.classList.remove("is-commit", "is-done");
-      mainBtn.textContent = "לחצו כדי לבלגן את החלל!";
+      mainBtn.textContent = "מתחילים את האירוע";
       helperNote.textContent = "הפסנתר, הצמחים, המטבחון והמקרר נשארים במקומם.";
       replayBtn.hidden = true;
     }
@@ -693,39 +710,45 @@
       const token = ++runToken;
       scene.mode = "to_mess";
       mainBtn.disabled = true;
-      mainBtn.textContent = "במהלך האירוע...";
+      mainBtn.textContent = "במהלך האירוע";
 
-      if (prefersReduced) {
-        setPiecesToMess();
-        scene.origBlend = 0;
-        scene.messAlpha = 1;
-        scene.mainTrashState = "full";
-        scene.bathTrashState = "full";
-        scene.mode = "mess";
-        mainBtn.disabled = false;
-        mainBtn.classList.add("is-commit");
-        mainBtn.textContent = "אני מתחייב/ת להחזיר את החלל כמו שקיבלתי";
-        return;
+      scene.origBlend=0;
+
+      const poses=[[242,428,3.12],[248,615,3.38],[325,551,-.95],[429,550,-2.1],[517,299,2.1]];
+      const aisle=[[620,939],[614,759],[531,581],[517,438]];
+      if(!prefersReduced){
+        const arrivals=scene.people.map(async(p,i)=>{
+          await waitMs(i*130,token);
+          p.visible=true;
+          const stop=[[365,433],[272,567],[410,512],[553,640],[488,355]][i];
+          await route(p,[...aisle.slice(0,i===3?2:3),stop],1290,token);
+          const [x,y,angle]=poses[i];
+          await route(p,i===3?[[502,585],[x,y]]:[[x,y]],1120-i*130,token);
+          p.angle=angle;
+        });
+        await waitMs(785,token);
+        await Promise.all([...arrivals,animateDuration(1720,token,layout)]);
+        await animateDuration(1480,token,t=>{
+          scene.meal=t;scene.food=[clamp(t*5),clamp(t*5-.4)];
+          scene.messAlpha=phase(t,.38,1);
+          scene.people.forEach((p,i)=>{
+            p.angle=poses[i][2]+.35*Math.sin(7*t+i*2);
+            p.walkPhase=t*12+i;
+          });
+        });
+        await Promise.all(scene.people.slice(2).map(async(p,i)=>{
+          await waitMs([185,0,315][i],token);
+          await route(p,[[512,466],[528,583],[608,747],[620,945],[648,1285]],1190,token);
+          p.visible=false;
+        }));
       }
-
-      scene.origBlend = 0;
-      scene.mainTrashState = "full";
-      scene.bathTrashState = "full";
-
-      const ok = await animateDuration(1250, token, (t) => {
-        const e = easeInOutCubic(t);
-        for (const pid of HALL_PIECE_IDS) {
-          const orig = PIECES_META[pid], m = MESS_LAYOUT[pid];
-          pieceState[pid].cx = lerp(orig.cx, m.cx, e);
-          pieceState[pid].cy = lerp(orig.cy, m.cy, e);
-          pieceState[pid].rot = lerp(0, m.rot, e);
-        }
-        scene.messAlpha = easeOutQuad(Math.max(0, (t - 0.18) / 0.82));
+      layout(1);
+      scene.people.slice(0,2).forEach((p,i)=>{
+        const [x,y,angle]=poses[i];Object.assign(p,{x,y,angle,visible:true});
       });
-      if (!ok) return;
-
-      scene.mode = "mess";
-      scene.messAlpha = 1;
+      scene.meal=1;scene.food=[1,1];scene.messAlpha=1;
+      scene.bathTrashState="full";
+      scene.mode="mess";
       mainBtn.disabled = false;
       mainBtn.classList.add("is-commit");
       mainBtn.textContent = "אני מתחייב/ת להחזיר את החלל כמו שקיבלתי";
@@ -736,30 +759,33 @@
       const token = ++runToken;
       scene.mode = "cleaning";
       mainBtn.disabled = true;
-      mainBtn.textContent = "מחזירים את החלל...";
+      mainBtn.textContent = "מסדרים ומנקים";
       replayBtn.hidden = true;
 
       if (prefersReduced) {
+        scene.people.forEach(p=>p.visible=false);
         const steps = [
-          ["מחזירים ריהוט", "furniture", () => { resetPiecesToOrig(); }],
-          ["ציוד נקיון נמצא בארון", "closet", () => { scene.closetAngle = 1.3; }],
-          ["מנקים שולחנות ורצפה", "sweep", () => {
-            for (const c of tableCrumbs) c.cleaned = 1;
-            for (const d of floorDebris) d.swept = 1;
-          }],
+          ["מפנים את כל הזבל","trash",()=>{scene.food=[0,0];scene.mainTrashState="full"}],
+
+          ["לוקחים ציוד ניקיון מהארון", "closet", () => { scene.closetAngle = 1.3; }],
+          ["מנקים את השולחנות","plate",()=>tableCrumbs.forEach(c=>c.cleaned=1)],
+          ["מטאטאים את הרצפה","sweep",()=>floorDebris.forEach(d=>d.swept=1)],
           ["מנקים את השירותים", "bathroom", () => {
             for (const tp of bathToiletPaper) tp.cleaned = 1;
             for (const fp of bathFootprints) fp.cleaned = 1;
-            scene.bathTrashState = "fresh";
+            
           }],
-          ["מחליפים שקית זבל", "trash", () => { scene.mainTrashState = "fresh"; }],
-          ["מכבים מזגן ואורות", "power", () => {
+          ["מחזירים את הריהוט למקום","furniture",()=>layout(0)],
+          ["מרוקנים את הפחים ושמים שקיות חדשות","trash",()=>{scene.bathTrashState=scene.mainTrashState="fresh";scene.hallBags=2}],
+          ["מוציאים את הזבל","trash",()=>scene.hallBags=0],
+          ["מכבים אורות ומזגנים", "power", () => {
             scene.closetAngle = 0;
             scene.acOn = false;
             scene.lightsOn = false;
             scene.lightsDim = 1;
             scene.origBlend = 1;
-          }]
+          }],
+          ["נועלים את הדלת","",()=>{}]
         ];
         for (const [txt, ico, fn] of steps) {
           if (!(await showActionBanner(txt, ico, token))) return;
@@ -772,49 +798,22 @@
 
       const p1 = scene.people[0];
       const p2 = scene.people[1];
-      p1.visible = true; p1.x = HALL_EXIT.x - 16; p1.y = HALL_EXIT.y; p1.angle = -Math.PI / 2; p1.tool = null;
-      p2.visible = true; p2.x = HALL_EXIT.x + 18; p2.y = HALL_EXIT.y + 18; p2.angle = -Math.PI / 2; p2.tool = null;
 
-      // ---- 1. FURNITURE BACK IN PLACE (FAST!) ----
-      if (!(await showActionBanner("מחזירים ריהוט", "furniture", token))) return;
+      await showActionBanner("מפנים את כל הזבל","trash",token);
 
-      const entered = await Promise.all([
-        walkPersonTo(p1, 616, 855, 680, token),
-        walkPersonTo(p2, 636, 785, 680, token)
-      ]);
-      if (!entered.every(Boolean)) return;
-
-      const wave1 = await Promise.all([
-        (async () => {
-          if (!(await returnPiecesWithHelper(p1, ["armchair_right", "armchair_left"], 310, token))) return false;
-          if (!(await returnPiecesWithHelper(p1, ["bench_bottom"], 320, token))) return false;
-          if (!(await returnPiecesWithHelper(p1, ["chair_l4", "chair_l5", "chair_l6"], 340, token))) return false;
-          return true;
-        })(),
-        (async () => {
-          if (!(await returnPiecesWithHelper(p2, ["bench_top"], 290, token))) return false;
-          if (!(await returnPiecesWithHelper(p2, ["chair_r4", "chair_r5", "chair_r6"], 340, token))) return false;
-          if (!(await returnPiecesWithHelper(p2, ["chair_r1", "chair_r2", "chair_r3"], 320, token))) return false;
-          return true;
-        })()
-      ]);
-      if (!wave1.every(Boolean)) return;
-
-      if (!(await returnPiecesWithHelper(p2, ["table_right"], 360, token))) return;
-      const wave2 = await Promise.all([
-        (async () => {
-          if (!(await returnPiecesWithHelper(p1, ["table_left"], 350, token))) return false;
-          if (!(await returnPiecesWithHelper(p1, ["chair_l1", "chair_l2", "chair_l3"], 320, token))) return false;
-          return true;
-        })(),
-        walkPersonTo(p2, 622, 825, 660, token)
-      ]);
-      if (!wave2.every(Boolean)) return;
-
-      if (!(await waitMs(220, token))) return;
-
-      // ---- 2. WHEELED WOODEN CLOSET ----
-      if (!(await showActionBanner("ציוד נקיון נמצא בארון", "closet", token))) return;
+      const hosts=[p1,p2];
+      await Promise.all(hosts.map(async(p,i)=>{
+        p.tool="plates";p.angle=Math.PI;
+        await animateDuration(760,token,t=>{
+          p.y=lerp(i?615:428,i?720:492,t);scene.food[i]=1-t;
+        });
+        p.tool="bag_full_small";
+        await waitMs(i?0:200,token);
+        await walkPersonTo(p,806,812+i*44,685,token);
+        p.tool=null;
+      }));
+      scene.mainTrashState="full";
+      if (!(await showActionBanner("לוקחים ציוד ניקיון מהארון", "closet", token))) return;
 
       const zoomCloset = animateCamera(1.55, 690, 995, 420, token);
       const walkCloset = Promise.all([
@@ -831,7 +830,7 @@
       if (!(await waitMs(150, token))) return;
       scene.closetTools.broom = false;
       scene.closetTools.dustpan = false;
-      p1.tool = "broom";
+      p1.tool = "cloth";
 
       if (!(await walkPersonTo(p2, 650, 965, 560, token))) return;
       p2.angle = 0;
@@ -843,36 +842,44 @@
       if (!(await waitMs(200, token))) return;
 
       // ---- 3. WIPE TABLES & SWEEP FLOOR ----
-      if (!(await showActionBanner("מנקים שולחנות ורצפה", "sweep", token))) return;
+      await showActionBanner("מנקים את השולחנות","plate",token);
 
-      const wipeTablesTask = (async () => {
-        const stops = [
-          { x: 388, y: 525, tid: "table_right" },
-          { x: 388, y: 365, tid: "table_right" },
-          { x: 380, y: 365, tid: "table_left" },
-          { x: 380, y: 525, tid: "table_left" }
-        ];
-        for (const st of stops) {
-          if (!(await walkPersonTo(p2, st.x, st.y, 620, token))) return false;
-          const tbl = pieceState[st.tid];
-          p2.angle = Math.atan2(tbl.cy - p2.y, tbl.cx - p2.x);
-          if (!(await animateDuration(280, token, () => {
-            p2.walkPhase += 0.36;
-            for (const c of tableCrumbs) {
-              if (c.tableId !== st.tid) continue;
-              if (Math.abs(tbl.cy + c.ly - st.y) < 135) c.cleaned = Math.min(1, c.cleaned + 0.22);
-            }
-          }))) return false;
-        }
-        for (const c of tableCrumbs) c.cleaned = 1;
-        p2.tool = null;
-        return walkPersonTo(p2, 680, 1065, 620, token);
-      })();
 
+
+      await Promise.all(hosts.map(async(p,i)=>{
+        const table=i?"table_right":"table_left",cy=pieceState[table].cy;
+        await waitMs(i*290,token);
+        await walkPersonTo(p,242,cy-92,640,token);
+        p.angle=Math.PI;
+      }));
+      await animateCamera(1.55,302,540,360,token);
+      await Promise.all(hosts.map(async(p,i)=>{
+        const table=i?"table_right":"table_left",cy=pieceState[table].cy;
+        await waitMs(i*230,token);
+        p.tool=null;
+        await animateDuration(i?1930:2060,token,t=>{
+          const sweep=t*Math.PI*6;
+          const edge=cy-96+192*t;
+          p.x=239+3*Math.cos(sweep);p.y=edge+5*Math.sin(sweep);
+          p.angle=Math.PI+.19*Math.sin(sweep);
+          p.walkPhase=t*16;
+          const x=196+10*Math.cos(sweep),y=edge+13*Math.sin(sweep);
+          scene.wipes[i]={x,y,angle:.26*Math.sin(sweep),p};
+          for(const c of tableCrumbs){
+            if(c.tableId!==table)continue;
+            if(Math.hypot(166+c.lx-x,cy+c.ly-y)<27)c.cleaned=1;
+          }
+        });
+        scene.wipes[i]=null;
+      }));
+      await animateCamera(1,500,625,360,token);
+      await showActionBanner("מטאטאים את הרצפה","sweep",token);
+      p1.tool="broom";
+      const returnToHall=walkPersonTo(p2,665,1065,620,token);
       const sweepFloorTask = (async () => {
+
         const waypoints = [
-          [130, 565], [130, 355], [384, 296], [384, 575],
-          [622, 575], [622, 300], [622, 725], [755, 795]
+          [236,721],[244,373],[517,396],[301,460],[515,486],[528,583],[587,704],[755,795]
         ];
         scene.sweepPile.visible = true;
         scene.sweepPile.size = 0;
@@ -888,7 +895,7 @@
               }
               if (d.swept >= 0.8) sweptCount++;
             }
-            scene.sweepPile.size = Math.min(1, sweptCount / 45);
+            scene.sweepPile.size = Math.min(1, sweptCount / 26);
           });
           if (!ok) return false;
         }
@@ -907,8 +914,8 @@
         return true;
       })();
 
-      if (!(await Promise.all([wipeTablesTask, sweepFloorTask])).every(Boolean)) return;
-      if (!(await waitMs(220, token))) return;
+      if (!(await Promise.all([returnToHall, sweepFloorTask])).every(Boolean)) return;
+      if (!(await waitMs(125, token))) return;
 
       // ---- 4. BATHROOM CLEANUP (ZOOMED) ----
       if (!(await showActionBanner("מנקים את השירותים", "bathroom", token))) return;
@@ -930,30 +937,11 @@
           if (!(await walkPersonTo(p2, Math.max(816, Math.min(930, tp.x)), Math.max(1006, Math.min(1134, tp.y)), 560, token))) return false;
           tp.cleaned = 1;
         }
-        if (!(await walkPersonTo(p2, BATH_TRASH_STND.x, BATH_TRASH_STND.y, 520, token))) return false;
-        p2.angle = Math.PI / 2;
-        if (!(await waitMs(220, token))) return false;
-        scene.bathTrashState = "empty";
-        p2.tool = "bag_full_small";
-
-        if (!(await walkPersonTo(p2, HALL_BAG_SPOT.x, HALL_BAG_SPOT.y, 560, token))) return false;
-        scene.hallBags = 1;
-        p2.tool = "bag_fresh";
-        if (!(await waitMs(160, token))) return false;
-
-        if (!(await walkPersonTo(p2, BATH_TRASH_STND.x, BATH_TRASH_STND.y, 560, token))) return false;
-        p2.angle = Math.PI / 2;
-        if (!(await waitMs(220, token))) return false;
-        scene.bathTrashState = "fresh";
-        p2.tool = null;
-
-        return walkPersonTo(p2, 715, 1085, 560, token);
+        return walkPersonTo(p2,705,1080,600,token);
       })();
-
-      if (!(await bathTrashAndPaper)) return;
-
+      await bathTrashAndPaper;
       const mopWaypoints = [
-        [835, 1075], [895, 1075], [920, 1025], [848, 1018], [842, 1118], [892, 1116]
+        [835,1075],[895,1075],[920,1025],[848,1018],[842,1118],[892,1116]
       ];
       for (const [mx, my] of mopWaypoints) {
         const ok = await walkPersonTo(p1, mx, my, 480, token, [], (px, py) => {
@@ -969,89 +957,65 @@
       for (const fp of bathFootprints) fp.cleaned = 1;
       if (!(await waitMs(180, token))) return;
 
-      if (!(await walkPersonTo(p1, 695, 1045, 580, token))) return;
-      if (!(await animateCamera(1, W / 2, H / 2, 400, token))) return;
-      if (!(await waitMs(220, token))) return;
+      p1.tool=null;
+      await Promise.all([animateCamera(1,500,625,430,token),walkPersonTo(p1,643,973,610,token)]);
+      scene.closetTools={ broom:true,dustpan:true,mop:true,cloth:true };
+      await animateDuration(340,token,t=>scene.closetAngle=1.32*(1-t));
+      await showActionBanner("מחזירים את הריהוט למקום","furniture",token);
+      await Promise.all([walkPersonTo(p1,517,438,645,token),walkPersonTo(p2,573,743,630,token)]);
+      await Promise.all([
+        animateDuration(2700,token,t=>layout(1-t)),
+        route(p1,[[330,411],[234,438],[381,461],[382,580],[551,589]],2700,token),
+        route(p2,[[525,592],[543,441],[620,515],[604,741]],2700,token)
+      ]);
+      resetPiecesToOrig();
+      await showActionBanner("מרוקנים את הפחים ושמים שקיות חדשות","trash",token);
+      async function changeBag(p,key,x,y,offset){
+        await walkPersonTo(p,x,y,640,token);
+        p.angle=offset?0:Math.PI/2;
+        await waitMs(240,token);
+        scene[key]="empty";p.tool=offset?"bag_full":"bag_full_small";
+        await waitMs(350,token);
+        await walkPersonTo(p,616+offset,1152,600,token);
+        scene.hallBags++;p.tool="bag_fresh";
+        await walkPersonTo(p,x,y,600,token);
+        p.angle=offset?0:Math.PI/2;
+        await waitMs(290,token);
+        scene[key]="fresh";p.tool=null;
+      }
+      await Promise.all([animateCamera(1.65,765,988,440,token),
+        changeBag(p1,"bathTrashState",834,1136,0),
+        changeBag(p2,"mainTrashState",806,842,26)]);
+      await waitMs(350,token);
+      await animateCamera(1,500,625,420,token);
 
-      // ---- 5. MAIN BLACK TRASH CAN BAG SWAP (ZOOMED) ----
-      if (!(await showActionBanner("מחליפים שקית זבל", "trash", token))) return;
 
-      if (!(await Promise.all([
-        animateCamera(1.9, 830, 835, 420, token),
-        walkPersonTo(p2, MAIN_TRASH_STND.x, MAIN_TRASH_STND.y, 600, token)
-      ])).every(Boolean)) return;
-
-      p2.angle = 0;
-      if (!(await waitMs(240, token))) return;
-      scene.mainTrashState = "empty";
-      p2.tool = "bag_full";
-      if (!(await waitMs(320, token))) return;
-
-      if (!(await animateCamera(1.25, 745, 985, 340, token))) return;
-      if (!(await walkPersonTo(p2, HALL_BAG_SPOT.x + 26, HALL_BAG_SPOT.y, 600, token))) return;
-      scene.hallBags = 2;
-      p2.tool = "bag_fresh";
-      if (!(await waitMs(180, token))) return;
-
-      if (!(await Promise.all([
-        walkPersonTo(p2, MAIN_TRASH_STND.x, MAIN_TRASH_STND.y, 600, token),
-        animateCamera(1.9, 830, 835, 420, token)
-      ])).every(Boolean)) return;
-
-      p2.angle = 0;
-      if (!(await waitMs(240, token))) return;
-      scene.mainTrashState = "fresh";
-      p2.tool = null;
-      if (!(await waitMs(360, token))) return;
-
-      if (!(await animateCamera(1, W / 2, H / 2, 400, token))) return;
-      if (!(await waitMs(220, token))) return;
-
-      // ---- 6. CLOSE CLOSET, AC & LIGHTS OFF (STAY OFF!), EXIT WITH BAGS ----
-      if (!(await showActionBanner("מכבים מזגן ואורות", "power", token))) return;
-
-      if (!(await walkPersonTo(p1, CLOSET_STAND.x, CLOSET_STAND.y, 600, token))) return;
-      p1.angle = 0;
-      p1.tool = null;
-      scene.closetTools = { broom: true, dustpan: true, mop: true, cloth: true };
-      if (!(await waitMs(150, token))) return;
-
-      if (!(await animateDuration(380, token, (t) => {
-        scene.closetAngle = (1 - easeInOutCubic(t)) * 1.32;
-      }))) return;
-
-      const powerAndExit = await Promise.all([
-        (async () => {
-          if (!(await walkPersonTo(p2, SWITCH_POS.x, SWITCH_POS.y, 600, token))) return false;
-          p2.angle = Math.PI / 2;
-          if (!(await waitMs(180, token))) return false;
-          scene.acOn = false;
-          if (!(await waitMs(240, token))) return false;
-          scene.lightsOn = false;
-          if (!(await animateDuration(420, token, (t) => {
-            scene.lightsDim = easeOutQuad(t);
-          }))) return false;
-          if (!(await walkPersonTo(p2, HALL_BAG_SPOT.x + 26, HALL_BAG_SPOT.y, 580, token))) return false;
-          scene.hallBags = Math.max(0, scene.hallBags - 1);
-          p2.tool = "bag_full";
-          if (!(await walkPersonTo(p2, HALL_EXIT.x + 18, HALL_EXIT.y, 560, token))) return false;
-          p2.visible = false;
-          return true;
-        })(),
-        (async () => {
-          if (!(await walkPersonTo(p1, HALL_BAG_SPOT.x, HALL_BAG_SPOT.y, 580, token))) return false;
-          if (!(await waitMs(650, token))) return false;
-          scene.hallBags = Math.max(0, scene.hallBags - 1);
-          p1.tool = "bag_full_small";
-          if (!(await walkPersonTo(p1, HALL_EXIT.x - 16, HALL_EXIT.y, 560, token))) return false;
-          p1.visible = false;
-          return true;
+      await showActionBanner("מוציאים את הזבל","trash",token);
+      await animateCamera(1.48,675,1095,300,token);
+      await Promise.all([
+        walkPersonTo(p2,724,862,450,token),
+        (async()=>{
+          await walkPersonTo(p1,628,1152,500,token);
+          p1.angle=Math.PI/2;
+          await waitMs(200,token);
+          scene.hallBags=0;p1.tool="bothBags";
+          await route(p1,[[635,1288]],680,token);
+          p1.visible=false;p1.tool=null;
         })()
       ]);
-      if (!powerAndExit.every(Boolean)) return;
-
+      await showActionBanner("מכבים אורות ומזגנים","power",token);
+      await animateCamera(1,500,625,500,token);
+      p2.angle=Math.PI/2;
+      await waitMs(200,token);
+      scene.acOn=false;
+      await waitMs(310,token);
+      scene.lightsOn=false;
+      await animateDuration(430,token,t=>scene.lightsDim=easeOutQuad(t));
+      await route(p2,[[615,864],[622,964],[653,1280]],950,token);
+      p2.visible=false;
+      await showActionBanner("נועלים את הדלת","",token);
       scene.hallBags = 0;
-      if (!(await waitMs(240, token))) return;
+      if (!(await waitMs(150, token))) return;
 
       const okEnd = await animateDuration(480, token, (t) => {
         scene.origBlend = easeInOutCubic(t);
@@ -1075,7 +1039,7 @@
       mainBtn.disabled = true;
       mainBtn.classList.remove("is-commit");
       mainBtn.classList.add("is-done");
-      mainBtn.textContent = "ככה החלל נראה בסיום השימוש";
+      mainBtn.style.display="none";
       helperNote.textContent = "";
       replayBtn.hidden = false;
     }
@@ -1095,10 +1059,7 @@
         ctx.save();
         ctx.translate(d.x, d.y);
         ctx.rotate(d.rot);
-        if (d.type === "confetti") {
-          ctx.fillStyle = d.color;
-          ctx.fillRect(-d.size, -d.size * 0.55, d.size * 2, d.size * 1.1);
-        } else if (d.type === "paper") {
+        if (d.type === "paper") {
           ctx.fillStyle = d.color;
           ctx.strokeStyle = "#9B9688";
           ctx.lineWidth = 1;
@@ -1163,10 +1124,7 @@
       ctx.beginPath();
       ctx.ellipse(0, 0, r, r * 0.72, 0.3, 0, Math.PI * 2);
       ctx.fill();
-      for (let i = 0; i < 6; i++) {
-        ctx.fillStyle = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
-        ctx.fillRect(Math.cos(i * 1.1) * r * 0.55 - 2, Math.sin(i * 1.3) * r * 0.45 - 1.5, 4, 2.5);
-      }
+
       ctx.restore();
     }
 
@@ -1264,10 +1222,7 @@
         ctx.arc(-5, -3, 5, 0, Math.PI * 2);
         ctx.arc(5, 3, 4.4, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#D97757";
-        ctx.fillRect(-2, -8, 6, 3.5);
-        ctx.fillStyle = "#4A89B8";
-        ctx.fillRect(-7, 4, 5, 3);
+
       } else if (scene.mainTrashState === "empty") {
         ctx.fillStyle = "#31363B";
         ctx.beginPath();
@@ -1484,7 +1439,16 @@
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.angle);
-      const swing = Math.sin(p.walkPhase) * 3;
+      ctx.scale(1.35,1.35);
+      const swing = Math.sin(p.walkPhase)*3;
+      if(p.tool==="bothBags"){
+        circle(6,-22,11,"#292e32","#101619");
+        circle(6,22,13,"#292e32","#101619");
+      }
+      if(p.tool==="plates") {
+        circle(23,1,13,"#fef9ef","#715942");circle(22,-2,12,"#fff","#715942");
+      }
+      if(p.seated && p.lift)circle(12+8*p.lift,-8,5,"#f0c9a6","#73573f");
 
       ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
       ctx.beginPath();
@@ -1619,7 +1583,7 @@
         drawMainBlackTrashCan();
         drawLightsOffOverlay();
       } else {
-        ctx.drawImage(images.floor_base, 0, 0, W, H);
+        drawRoom();
         drawFloorDebris();
         drawBathroomMess(now);
         drawBathroomBinOverlay();
@@ -1633,11 +1597,23 @@
           ctx.save();
           ctx.translate(st.cx, st.cy);
           ctx.rotate((st.rot * Math.PI) / 180);
+          ctx.globalAlpha=st.opacity??1;
           ctx.drawImage(images[pid], -p.w / 2, -p.h / 2, p.w, p.h);
           ctx.restore();
         }
 
-        drawTableCrumbs();
+        drawTableCrumbs();drawFood();
+        for(const w of scene.wipes)if(w){
+          const {x,y,angle,p}=w;
+          ctx.save();
+          ctx.lineCap="round";ctx.lineWidth=9;ctx.strokeStyle="#e6b78f";
+          ctx.beginPath();ctx.moveTo(p.x-9,p.y+12);ctx.lineTo(x+7,y+4);ctx.stroke();
+          ctx.translate(x,y);ctx.rotate(angle);
+          ctx.fillStyle="#ffeb9e";ctx.strokeStyle="#897044";ctx.lineWidth=1.5;
+          ctx.beginPath();ctx.roundRect(-15,-12,30,24,5);ctx.fill();ctx.stroke();
+          ctx.beginPath();ctx.moveTo(-9,-11);ctx.lineTo(-9,11);ctx.stroke();
+          circle(5,1,6,"#f0c9a6","#8d6546");ctx.restore();
+        }
         drawSweepPile();
         drawAcAndSwitch(now);
 
@@ -1655,6 +1631,7 @@
 
         drawLightsOffOverlay();
       }
+
 
       ctx.restore();
       if (onScreen) requestAnimationFrame(render); else rafOn = false;
